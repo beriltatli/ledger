@@ -22,7 +22,7 @@ from app.main import app
 from app.models import Account, AccountType, Base, Category, CategoryKind, User
 from app.schemas.transaction import EntryCreate, TransactionCreate
 
-POSTGRES_URL = os.environ.get("TEST_DATABASE_URL")
+POSTGRES_URL = os.environ.get("TEST_DATABASE_URL") or None
 BACKEND = Path(__file__).parent.parent
 
 

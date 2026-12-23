@@ -165,8 +165,8 @@ class Seeder:
                 day,
                 "Card payment",
                 [
-                    EntryCreate(account_id=card, debit_minor=owed),
-                    EntryCreate(account_id=bank, credit_minor=owed),
+                    EntryCreate(account_id=card, debit_minor=int(owed)),
+                    EntryCreate(account_id=bank, credit_minor=int(owed)),
                 ],
             )
 

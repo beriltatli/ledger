@@ -1,0 +1,45 @@
+# Full stack on PostgreSQL:  docker compose up --build  ->  http://localhost:3000
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ledger
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ledger}
+      POSTGRES_DB: ledger
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the socket already answers while the image is still initialising.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "ledger"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build: ./backend
+    environment:
+      LEDGER_DATABASE_URL: postgresql+psycopg://ledger:${POSTGRES_PASSWORD:-ledger}@db:5432/ledger
+      # For a real deployment set LEDGER_ENVIRONMENT=production, which also demands a secret.
+      LEDGER_ENVIRONMENT: ${LEDGER_ENVIRONMENT:-development}
+      LEDGER_JWT_SECRET: ${LEDGER_JWT_SECRET:-}
+      # "Today" for recurring transactions.
+      TZ: ${TZ:-Europe/Istanbul}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${LEDGER_PORT:-3000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db-data:
