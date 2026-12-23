@@ -1,0 +1,60 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/manrope';
+
+@theme {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --color-ground: #f3f5f7;
+  --color-surface: #ffffff;
+  --color-raised: #f2f8fd;
+  --color-line: #e6e6e6;
+  --color-rule: #f0f1f3;
+  --color-control: #d6d9dd;
+  --color-ink: #1b1d1f;
+  --color-muted: #5c6064;
+  --color-accent: #1d5fd6;
+  --color-accent-dark: #174fb4;
+  --color-accent-soft: #dcf1ff;
+  --color-accent-ink: #0a3a80;
+  --color-positive: #2f7a45;
+  --color-positive-soft: #dcfae5;
+  --color-negative: #c41c29;
+  --color-negative-soft: #ffedea;
+  --color-negative-ink: #831c1e;
+  --color-warning: #92400e;
+  --color-warning-soft: #fff3d6;
+  --color-neutral-soft: #e9ecef;
+  --color-chart-income: #1d5fd6;
+  --color-chart-expense: #b45309;
+  --radius-card: 20px;
+  --radius-control: 10px;
+}
+
+@layer base {
+  body {
+    @apply bg-ground text-ink font-sans antialiased;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  dialog::backdrop {
+    background: rgb(27 29 31 / 0.4);
+  }
+  td,
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

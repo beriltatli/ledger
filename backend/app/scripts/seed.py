@@ -10,13 +10,13 @@ import argparse
 import random
 from datetime import date, timedelta
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings, get_settings
 from app.core.dates import add_months, iter_months, month_end, month_start
 from app.db.session import get_session_factory
-from app.models import Account, Budget, Category, RecurringRule, Transaction, User
+from app.models import Account, Budget, Category, Entry, RecurringRule, Transaction, User
 from app.schemas.account import AccountCreate
 from app.schemas.budget import BudgetCreate
 from app.schemas.recurring import RecurringRuleCreate
@@ -71,6 +71,7 @@ class Seeder:
         self._recurring()
         for month in iter_months(self.start, self.today):
             self._month(month)
+            self._pay_card(month.replace(day=22))
         self._budgets()
         self.session.commit()
 
@@ -147,11 +148,27 @@ class Seeder:
             [("Groceries", 700, 1_600), ("Shopping", 250, 900)],
         )
         self._transfer(month.replace(day=2), "ATM withdrawal", self.accounts["Cash"], bank, 2_000)
-        self._transfer(
-            month.replace(day=22), "Card payment", card, bank, self.random.randint(19_000, 24_000)
-        )
         if self.random.random() < 0.5:
             self._freelance(self._day(month, 15, 25))
+
+    def _pay_card(self, day: date) -> None:
+        """Settle what the card owed the day before, like a statement paid in full."""
+        card = self.accounts["Bonus Card"]
+        owed = self.session.scalar(
+            select(func.sum(Entry.credit_minor - Entry.debit_minor))
+            .join(Entry.transaction)
+            .where(Entry.account_id == card, Transaction.date < day)
+        )
+        if owed:
+            bank = self.accounts["Garanti Checking"]
+            self._post(
+                day,
+                "Card payment",
+                [
+                    EntryCreate(account_id=card, debit_minor=owed),
+                    EntryCreate(account_id=bank, credit_minor=owed),
+                ],
+            )
 
     def _day(self, month: date, first: int = 1, last: int = 31) -> date:
         return month.replace(day=self.random.randint(first, min(last, month_end(month).day)))
