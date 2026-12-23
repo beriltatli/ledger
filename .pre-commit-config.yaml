@@ -1,0 +1,26 @@
+# Hooks call the project's own locked tools, so local, pre-commit and CI versions never drift.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        name: ruff
+        entry: uv run --project backend ruff check --fix --config backend/pyproject.toml
+        language: system
+        files: ^backend/.*\.py$
+      - id: black
+        name: black
+        entry: uv run --project backend black --config backend/pyproject.toml
+        language: system
+        files: ^backend/.*\.py$
+      - id: eslint
+        name: eslint
+        entry: npm --prefix frontend run lint
+        language: system
+        files: ^frontend/.*\.(ts|tsx)$
+        pass_filenames: false
+      - id: prettier
+        name: prettier
+        entry: npm --prefix frontend run format:check
+        language: system
+        files: ^frontend/.*\.(ts|tsx|css|json|html)$
+        pass_filenames: false
