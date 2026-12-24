@@ -161,7 +161,7 @@ npm test
 npm run lint && npm run format:check && npm run build
 ```
 
-The backend has 182 tests, with 99% coverage of the service layer. The test schema is built by
+The backend has 187 tests, with 99% coverage of the service layer. The test schema is built by
 running the Alembic migrations, and one test fails if the models and migrations drift apart.
 
 Install the pre-commit hooks with
@@ -218,6 +218,9 @@ curl -X POST localhost:8000/api/v1/transactions \
 - **Refunds reduce spending** in the month they are dated. A budget is over only when spending is
   strictly above the limit.
 
+**Search** ignores case and Turkish diacritics, so `sisli` finds `ŞİŞLİ`. SQL `LOWER()` gets `İ` and `I`
+wrong, so a normalised copy of each description is stored next to the original.
+
 **Recurring transactions**
 
 - Each rule remembers how far it has been generated, and `(rule, occurrence date)` is unique in the
@@ -226,6 +229,7 @@ curl -X POST localhost:8000/api/v1/transactions \
 - Occurrences missed while a rule is paused are skipped. A rule that cannot be posted is reported and
   does not block the others.
 - The job runs for the logged-in user when the endpoint is called; there is no built-in scheduler.
+- A rule can start at most 10 years ago, so a mistyped year cannot flood the ledger.
 - Rules have two entries. Recurring splits are not supported.
 
 **CSV import**

@@ -8,6 +8,7 @@ from datetime import date, datetime
 
 from app.core.errors import CsvImportError
 from app.core.money import parse_minor
+from app.core.text import fold
 from app.schemas.csv_import import CsvInspection, DateFormat, Delimiter, ImportOptions
 
 DELIMITERS: tuple[Delimiter, ...] = (";", ",", "\t", "|")
@@ -17,7 +18,6 @@ _STRPTIME: dict[DateFormat, str] = {
     "yyyy-MM-dd": "%Y-%m-%d",
     "MM/dd/yyyy": "%m/%d/%Y",
 }
-_ASCII = str.maketrans("ıİşŞğĞüÜöÖçÇ", "iissgguuoocc")
 _COLUMN_KEYWORDS = {
     "date": ("tarih", "date"),
     "description": ("aciklama", "description", "detay", "details", "islem"),
@@ -32,11 +32,6 @@ class ParsedRow:
     date: date
     description: str
     amount_minor: int
-
-
-def fold(text: str) -> str:
-    """Lowercase and strip Turkish diacritics, so 'AÇIKLAMA' and 'açıklama' compare equal."""
-    return " ".join(text.translate(_ASCII).lower().split())
 
 
 def decode(content: bytes) -> str:

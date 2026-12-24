@@ -1,9 +1,10 @@
 import datetime as dt
 
 from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, String, UniqueConstraint
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, mapped_column, relationship, validates
 
 from app.core.money import Currency
+from app.core.text import fold
 from app.models.account import Account
 from app.models.base import Base, CreatedAtMixin, enum_column
 from app.models.category import Category
@@ -21,6 +22,8 @@ class Transaction(CreatedAtMixin, Base):
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     date: Mapped[dt.date]
     description: Mapped[str] = mapped_column(String(255))
+    # Folded copy of the description: SQL LOWER() cannot match "migros" with "MİGROS".
+    description_search: Mapped[str] = mapped_column(String(255), server_default="")
     currency: Mapped[Currency] = mapped_column(enum_column(Currency, 3))
     recurring_rule_id: Mapped[int | None] = mapped_column(
         ForeignKey("recurring_rules.id", ondelete="SET NULL")
@@ -34,6 +37,11 @@ class Transaction(CreatedAtMixin, Base):
         passive_deletes=True,
         order_by="Entry.id",
     )
+
+    @validates("description")
+    def _fold_description(self, _key: str, value: str) -> str:
+        self.description_search = fold(value)
+        return value
 
 
 class Entry(Base):

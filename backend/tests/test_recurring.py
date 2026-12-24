@@ -131,6 +131,8 @@ def test_validation(session: Session, book: Book) -> None:
         create(session, book, end_date=date(2026, 1, 1))
     with pytest.raises(InvalidInputError, match="cannot be used"):
         create(session, book, category_id=book.salary.id)
+    with pytest.raises(InvalidInputError, match="last 10 years"):
+        create(session, book, start_date=date(206, 1, 5))
     rule = create(session, book)
     service = RecurringService(session)
     with pytest.raises(InvalidInputError, match="end_date"):

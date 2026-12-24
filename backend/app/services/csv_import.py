@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.errors import CsvImportError, InvalidInputError, LedgerError
+from app.core.text import fold
 from app.models import Account, AccountType, CategoryKind, Transaction
 from app.repositories.accounts import AccountRepository
 from app.repositories.categories import CategoryRepository
@@ -26,7 +27,7 @@ from app.services.transactions import TransactionService
 
 
 def fingerprint(account_id: int, day: date, amount_minor: int, description: str) -> str:
-    key = f"{account_id}|{day.isoformat()}|{amount_minor}|{csv_parser.fold(description)}"
+    key = f"{account_id}|{day.isoformat()}|{amount_minor}|{fold(description)}"
     return hashlib.sha256(key.encode()).hexdigest()
 
 

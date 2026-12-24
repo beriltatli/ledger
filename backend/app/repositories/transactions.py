@@ -4,6 +4,7 @@ from datetime import date
 from sqlalchemy import Select, func, or_, select
 from sqlalchemy.orm import joinedload, selectinload
 
+from app.core.text import fold
 from app.models import Entry, Transaction
 from app.repositories.base import OwnedRepository
 from app.schemas.common import PageParams
@@ -79,6 +80,6 @@ class TransactionRepository(OwnedRepository[Transaction]):
             )
         if filters.search:
             statement = statement.where(
-                Transaction.description.icontains(filters.search, autoescape=True)
+                Transaction.description_search.contains(fold(filters.search), autoescape=True)
             )
         return statement

@@ -21,6 +21,9 @@ from app.schemas.recurring import (
 from app.schemas.transaction import EntryCreate, TransactionCreate
 from app.services.transactions import TransactionService
 
+# A mistyped year (0206 for 2026) would otherwise generate tens of thousands of transactions.
+MAX_YEARS_BACK = 10
+
 
 def occurrences(rule: RecurringRule) -> Iterator[date]:
     """Dates not generated yet, in order. Unbounded when the rule has no end date.
@@ -62,6 +65,8 @@ class RecurringService:
         return _to_read(self.rules.get(user_id, rule_id))
 
     def create(self, user_id: int, data: RecurringRuleCreate) -> RecurringRuleRead:
+        if data.start_date < add_months(date.today(), -12 * MAX_YEARS_BACK):
+            raise InvalidInputError(f"start_date must be within the last {MAX_YEARS_BACK} years")
         rule = RecurringRule(user_id=user_id, is_active=True, **data.model_dump())
         # Fail now rather than on the first run.
         self.transactions.validate_entries(user_id, self._entries(rule))

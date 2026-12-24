@@ -133,6 +133,14 @@ class TestTransactions:
         assert amounts(search="%") == [3]  # wildcards are literal
         assert amounts(search="r", category_id=api.categories["Rent"]) == [2]
 
+    @pytest.mark.parametrize("search", ["migros", "MIGROS", "şişli", "sisli", "MİGROS Ş"])
+    def test_search_ignores_turkish_case_and_diacritics(self, api: Api, search: str) -> None:
+        item_id = api.post_expense("2026-01-01", 1, text="Kahve")
+        assert api.get("/transactions", search=search)["total"] == 0
+        body = api.expense("2026-01-01", 1, text="MİGROS ŞİŞLİ")
+        api.request("PUT", f"/transactions/{item_id}", json=body)
+        assert api.get("/transactions", search=search)["total"] == 1
+
 
 class TestAccountsAndCategories:
     def test_account_lifecycle(self, api: Api) -> None:
