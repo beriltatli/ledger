@@ -258,3 +258,7 @@ wrong, so a normalised copy of each description is stored next to the original.
 - **The interface is in English** and uses Turkish number formatting.
 - **Recurring, Reports and Categories have their own pages** beyond the original brief, because those
   features would otherwise only be reachable through the API.
+
+
+## Author
+Created by Beril Tatli - 2026
